@@ -1,4 +1,4 @@
-/* Style commun des fiches techniques courtes (impression A4) */
+﻿/* Style commun des fiches techniques courtes (impression A4) */
 @page { size: A4; margin: 12mm 14mm 12mm; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #18181b; }
@@ -39,4 +39,11 @@ td:first-child { font-weight: 600; white-space: nowrap; }
 .comp span { font-size: 9pt; padding: 2pt 7pt; border-radius: 4pt; background: #eff4ff; color: #1d4ed8; border: 1px solid #c7d7fe; }
 .meta { margin-bottom: 12pt; }
 .head { margin-bottom: 12pt; }
+figure { margin: 4pt 0 10pt; break-inside: avoid; }
+figure img { display: block; width: 100%; border: 1px solid #e4e4e7; border-radius: 5pt; }
+figcaption { font-size: 8.5pt; color: #52525b; margin-top: 3pt; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+.shots figure { margin: 0; }
+.keep { break-inside: avoid; }
+.photo { width: 56%; margin-left: auto; margin-right: auto; }
 .foot { margin-top: 12pt; padding-top: 6pt; border-top: 1px solid #e4e4e7; font-size: 8.5pt; color: #71717a; display: flex; justify-content: space-between; }
