@@ -73,7 +73,7 @@
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
   }
-  .header-inner { height: 100%; display: flex; align-items: center; gap: 12px; padding: 0 28px; }
+  .header-inner { height: 100%; display: flex; align-items: center; gap: 12px; padding: 0 28px; max-width: 1440px; margin: 0 auto; }
   .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; white-space: nowrap; }
   .logo {
     width: 30px; height: 30px; border-radius: 8px; background: var(--text); color: var(--bg);
@@ -96,7 +96,7 @@
   .menu-btn { display: none; margin-left: 0; }
 
   /* ---------- Layout ---------- */
-  .layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); max-width: 1440px; }
+  .layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); max-width: 1440px; margin: 0 auto; }
   .sidebar {
     position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h));
     overflow-y: auto; padding: 26px 18px 28px 28px;
@@ -116,7 +116,7 @@
   .status-card strong { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 13.5px; margin-bottom: 4px; }
   .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
 
-  .main { min-width: 0; padding: 40px 56px 80px; display: grid; grid-template-columns: minmax(0, 880px) 200px; gap: 48px; }
+  .main { min-width: 0; padding: 40px 56px 80px; display: grid; grid-template-columns: minmax(0, 880px) 200px; gap: 48px; justify-content: center; }
   .main.no-toc { grid-template-columns: minmax(0, 880px); }
   .toc { position: sticky; top: calc(var(--header-h) + 40px); align-self: start; font-size: 13px; }
   .toc p { font-weight: 600; margin: 0 0 8px; }
@@ -205,6 +205,13 @@
   .doc-link:hover { background: var(--surface); }
   .doc-link .muted { margin-left: auto; font-size: 12px; font-family: var(--mono); }
 
+  .nav-count { margin-left: auto; font-size: 11px; font-family: var(--mono); color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; padding: 0 7px; }
+  .part { margin-top: 8px; }
+  .part h2 { display: flex; align-items: center; gap: 10px; }
+  .part-num { width: 26px; height: 26px; flex: none; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 13px; }
+  .part-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 16px 0; }
+  .part-grid h3 { margin-bottom: 8px; }
+  @media (max-width: 700px) { .part-grid { grid-template-columns: 1fr; } }
   .tag.later { background: transparent; color: var(--muted); border-style: dashed; }
   .tag.no { background: color-mix(in srgb, #ef4444 10%, transparent); color: #dc2626; border-color: color-mix(in srgb, #ef4444 35%, transparent); }
 
@@ -484,6 +491,7 @@ const REALISATIONS = [
   },
   {
     id: "glpi-installation",
+    groupe: "glpi",
     titre: "GLPI (1/4) — Installation et mise en service",
     court: "GLPI 1 — Installation",
     type: "Formation",
@@ -513,6 +521,7 @@ const REALISATIONS = [
   },
   {
     id: "glpi-ldap",
+    groupe: "glpi",
     titre: "GLPI (2/4) — Import des comptes de l'annuaire et habilitations",
     court: "GLPI 2 — Comptes & profils",
     type: "Formation",
@@ -539,6 +548,7 @@ const REALISATIONS = [
   },
   {
     id: "glpi-inventaire",
+    groupe: "glpi",
     titre: "GLPI (3/4) — Inventaire automatisé du parc avec OCS Inventory",
     court: "GLPI 3 — Inventaire OCS",
     type: "Formation",
@@ -565,6 +575,7 @@ const REALISATIONS = [
   },
   {
     id: "glpi-tickets",
+    groupe: "glpi",
     titre: "GLPI (4/4) — Gestion des incidents et des demandes",
     court: "GLPI 4 — Tickets",
     type: "Formation",
@@ -1000,16 +1011,26 @@ const RP_PRO = REALISATIONS.filter(estPro);
 const RP_FORM = REALISATIONS.filter(r => !estPro(r));
 const rpParent = (r) => estPro(r) ? ['RP vécues en entreprise', '/e5/entreprise'] : ['RP en formation', '/e5/formation'];
 
+// Les 4 RP GLPI sont regroupées sur une seule page (une seule entrée dans le menu)
+const GLPI = RP_FORM.filter(r => r.groupe === 'glpi');
+const GLPI_ENTREE = {
+  id: 'glpi', court: 'GLPI (4 RP)', icon: 'server', parts: GLPI,
+  titre: "GLPI — gestion de parc et d'assistance",
+  resume: "Quatre réalisations autour de GLPI : installation, comptes et habilitations, inventaire automatisé avec OCS, gestion des tickets.",
+  competences: [...new Set(GLPI.flatMap(r => r.competences))].sort(),
+};
+const RP_FORM_MENU = RP_FORM.filter(r => r.groupe !== 'glpi' || r === GLPI[0]).map(r => r.groupe === 'glpi' ? GLPI_ENTREE : r);
+
 // Ordre des pages (pour la navigation précédent / suivant)
 const PAGES = [
   { path: '/', titre: 'Introduction', groupe: 'Démarrer', icon: 'book' },
   { path: '/profil', titre: 'Profil', groupe: 'Démarrer', icon: 'user' },
   { path: '/formation', titre: 'Formation & expériences', groupe: 'Démarrer', icon: 'cap' },
   { path: '/e5/synthese', titre: 'Tableau de synthèse', groupe: 'Épreuve E5', icon: 'table' },
-  { path: '/e5/entreprise', titre: 'RP vécues en entreprise', groupe: 'Épreuve E5', icon: 'briefcase' },
-  ...RP_PRO.map(r => ({ path: '/realisations/' + r.id, titre: r.court, groupe: 'Épreuve E5', icon: typeIcon(r), sub: true })),
-  { path: '/e5/formation', titre: 'RP en formation', groupe: 'Épreuve E5', icon: 'cap' },
-  ...RP_FORM.map(r => ({ path: '/realisations/' + r.id, titre: r.court, groupe: 'Épreuve E5', icon: typeIcon(r), sub: true })),
+  { path: '/e5/entreprise', titre: 'RP vécues en entreprise', groupe: 'Épreuve E5', icon: 'briefcase', count: RP_PRO.length },
+  ...RP_PRO.map(r => ({ path: '/realisations/' + r.id, titre: r.court, groupe: 'Épreuve E5', icon: typeIcon(r), sub: true, parent: '/e5/entreprise' })),
+  { path: '/e5/formation', titre: 'RP en formation', groupe: 'Épreuve E5', icon: 'cap', count: RP_FORM.length },
+  ...RP_FORM_MENU.map(r => ({ path: '/realisations/' + r.id, titre: r.court, groupe: 'Épreuve E5', icon: typeIcon(r), sub: true, parent: '/e5/formation' })),
   { path: '/e6/plateforme', titre: 'Docs plateforme', groupe: 'Épreuve E6', icon: 'network' },
   { path: '/e6/rp', titre: 'Docs RP', groupe: 'Épreuve E6', icon: 'file' },
   { path: '/competences', titre: 'Compétences', groupe: 'Référence', icon: 'layers' },
@@ -1019,12 +1040,15 @@ const PAGES = [
 
 function renderSidebar(current) {
   const groups = [...new Set(PAGES.map(p => p.groupe))];
+  // Les sous-pages ne s'affichent que dans la section ouverte
+  const curParent = (PAGES.find(p => p.path === current) || {}).parent;
+  const open = (p) => !p.sub || p.parent === current || p.parent === curParent;
   const html = groups.map(g => `
     <div class="nav-group">
       <p class="nav-title">${g}</p>
-      ${PAGES.filter(p => p.groupe === g).map(p => `
-        <a class="nav-link ${p.sub ? 'sub' : ''} ${p.path === current ? 'active' : ''}" href="#${p.path}">
-          ${p.sub ? '' : ic(p.icon)}<span class="txt">${p.titre}</span>
+      ${PAGES.filter(p => p.groupe === g && open(p)).map(p => `
+        <a class="nav-link ${p.sub ? 'sub' : ''} ${p.path === current || (p.count && p.path === curParent) ? 'active' : ''}" href="#${p.path}">
+          ${p.sub ? '' : ic(p.icon)}<span class="txt">${p.titre}</span>${p.count ? `<span class="nav-count">${p.count}</span>` : ''}
         </a>`).join('')}
     </div>`).join('');
   document.getElementById('sidebar').innerHTML = html + `
@@ -1067,8 +1091,34 @@ const rpCards = (list) => `<div class="cards two" style="margin-top:30px">${list
   <a class="card" href="#/realisations/${r.id}"><span class="arrow">${ic('arrow')}</span>
     <div class="ico">${ic(typeIcon(r))}</div>
     <h3>${r.titre}</h3><p>${t(r.resume)}</p>
-    <div class="meta">${statut(r.statut || 'Réalisé')}${compChips(r.competences)}</div></a>`).join('')}
+    <div class="meta">${r.parts ? `<span class="tag blue">${r.parts.length} réalisations</span>` : statut(r.statut || 'Réalisé')}${compChips(r.competences)}</div></a>`).join('')}
 </div>`;
+
+// Page qui regroupe les 4 RP GLPI
+const sansPrefixe = (titre) => titre.replace(/^GLPI \(\d\/\d\) — /, '');
+function glpiView() {
+  const path = '/realisations/glpi';
+  return `
+    ${breadcrumb('Épreuve E5', GLPI_ENTREE.court, ['RP en formation', '/e5/formation'])}
+    <h1 class="page">${GLPI_ENTREE.titre}</h1>
+    <div class="meta-row"><span class="tag blue">4 réalisations</span><span class="tag">Formation</span><span class="tag">Réalisation en cours de formation</span><span class="muted mono" style="font-size:12.5px">${GLPI[0].periode}</span></div>
+    <p class="lead">GLPI est installé sur un serveur Debian de l'infrastructure StadiumCompany. Chaque aspect de l'outil fait l'objet d'une réalisation, avec ses propres compétences.</p>
+    <div class="table-wrap" style="margin-top:24px"><table><thead><tr><th style="width:40px">#</th><th>Réalisation</th><th>Compétences</th><th>Statut</th></tr></thead>
+      <tbody>${GLPI.map((r, i) => `<tr><td class="mono">${i + 1}</td><td><a href="#/realisations/glpi?part=${r.id}" style="font-weight:600;color:var(--accent)">${sansPrefixe(r.titre)}</a></td><td>${compChips(r.competences)}</td><td>${statut(r.statut)}</td></tr>`).join('')}</tbody></table></div>
+    ${GLPI.map((r, i) => `
+      <section class="part">
+        <h2 id="${r.id}" data-toc="${i + 1}. ${sansPrefixe(r.titre)}"><span class="part-num">${i + 1}</span>${sansPrefixe(r.titre)}</h2>
+        <div class="meta-row" style="margin-top:0">${statut(r.statut)}${compChips(r.competences)}${r.environnement.map(e => `<span class="tag">${e}</span>`).join('')}</div>
+        <p style="color:var(--text-2);margin-top:12px">${t(r.resume)} ${t(r.contexte)}</p>
+        <div class="part-grid">
+          <div><h3>Objectifs</h3><ul class="steps">${r.objectifs.map(o => `<li>${t(o)}</li>`).join('')}</ul></div>
+          <div><h3>${r.statut === 'À réaliser' ? 'Étapes prévues' : 'Étapes'}</h3><ol class="steps">${r.etapes.map(e => `<li>${t(e)}</li>`).join('')}</ol></div>
+        </div>
+        ${r.galerie && r.galerie.length ? galerieHTML(r.galerie) : ''}
+        ${r.documents.length ? r.documents.map(docLink).join('') : ''}
+      </section>`).join('')}
+    ${pager(path)}`;
+}
 
 // Ligne du tableau de synthèse au format de l'annexe officielle
 const tsLigne = (r) => {
@@ -1159,7 +1209,7 @@ const VIEWS = {
     <h1 class="page">Réalisations en formation</h1>
     <p class="lead">Réalisations menées à ENSITECH. L'infrastructure StadiumCompany est découpée en une réalisation par service, dont quatre autour de GLPI.</p>
     <div class="callout">${ic('info')}<div>Les réalisations marquées <span class="tag wip">En cours</span> ou <span class="tag later">À réaliser</span> sont complétées au fur et à mesure du projet, avec leurs captures et procédures.</div></div>
-    ${rpCards(RP_FORM)}
+    ${rpCards(RP_FORM_MENU)}
     ${pager('/e5/formation')}`,
 
   '/e5/synthese': () => {
@@ -1361,8 +1411,12 @@ function route() {
   const ALIASES = { '/realisations': '/e5/formation', '/synthese': '/e5/synthese', '/realisations/stadiumcompany': '/e6/plateforme' };
   if (ALIASES[path]) { location.replace('#' + ALIASES[path]); return; }
 
+  const part = new URLSearchParams(location.hash.split('?')[1] || '').get('part');
   const r = path.startsWith('/realisations/') && REALISATIONS.find(x => '/realisations/' + x.id === path);
-  if (r) {
+  if (r && r.groupe === 'glpi') { location.replace('#/realisations/glpi?part=' + r.id); return; }
+  if (path === '/realisations/glpi') {
+    html = glpiView();
+  } else if (r) {
     html = realisationView(r);
   } else if (VIEWS[path]) {
     html = VIEWS[path]();
@@ -1375,7 +1429,7 @@ function route() {
   // Table des matières auto pour les pages avec plusieurs sections
   if (!tocItems) {
     const h2s = [...main.querySelectorAll('h2[id]')];
-    if (h2s.length >= 3) tocItems = h2s.map(h => [h.id, h.textContent]);
+    if (h2s.length >= 3) tocItems = h2s.map(h => [h.id, h.dataset.toc || h.textContent]);
   }
   if (tocItems) {
     main.classList.remove('no-toc');
@@ -1396,6 +1450,7 @@ function route() {
   document.body.classList.remove('nav-open');
   document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
   window.scrollTo(0, 0);
+  if (part) document.getElementById(part)?.scrollIntoView();
 }
 
 /* ---------- Agrandissement des captures ---------- */
