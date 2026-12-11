@@ -205,6 +205,27 @@
   .doc-link:hover { background: var(--surface); }
   .doc-link .muted { margin-left: auto; font-size: 12px; font-family: var(--mono); }
 
+  .tag.later { background: transparent; color: var(--muted); border-style: dashed; }
+  .tag.no { background: color-mix(in srgb, #ef4444 10%, transparent); color: #dc2626; border-color: color-mix(in srgb, #ef4444 35%, transparent); }
+
+  /* Tableau de synthèse au format de l'annexe officielle */
+  .ts-id td:nth-child(odd) { font-weight: 600; color: var(--text-2); background: var(--surface); width: 1%; white-space: nowrap; }
+  .ts { min-width: 760px; }
+  .ts th, .ts td { border-left: 1px solid var(--border); }
+  .ts th:first-child, .ts td:first-child { border-left: 0; }
+  .ts thead th { vertical-align: bottom; }
+  .ts .ts-rp { min-width: 300px; }
+  .ts td.ts-rp a { font-weight: 600; }
+  .ts td.ts-rp ul { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--text-2); }
+  .ts .ts-per { width: 92px; font-size: 12.5px; }
+  .ts .ts-comp { width: 54px; height: 190px; padding: 8px 4px; text-align: left; }
+  .ts .ts-comp span { writing-mode: vertical-rl; transform: rotate(180deg); display: inline-block; font-size: 11.5px; font-weight: 600; line-height: 1.25; max-height: 175px; }
+  .ts .ts-sec td { background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; }
+  .ts .check { font-family: var(--mono); }
+
+  .schema { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; padding: 12px; }
+  .schema img { width: 100%; display: block; }
+
   .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .shot { margin: 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
   .shot-img { position: relative; display: block; width: 100%; padding: 0; border: 0; cursor: zoom-in; background: var(--surface-2); aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--border); }
@@ -349,7 +370,7 @@ const PROFIL = {
   cv: "docs/CV_Selvame_Srinivassane.pdf",
   // Clé Web3Forms (reçue par mail sur web3forms.com) : colle-la entre les guillemets pour activer le formulaire
   cleFormulaire: "21bd60b8-2c0d-4b85-be13-9402040ba0b2",
-  majLe: "novembre 2026",
+  majLe: "décembre 2026",
 };
 
 // Les 6 blocs de compétences de l'épreuve E5 (tableau de synthèse)
@@ -364,77 +385,261 @@ const COMPETENCES_E5 = [
 
 // Réalisations professionnelles. "competences" = numéros (1 à 6) des blocs E5 ci-dessus.
 const REALISATIONS = [
+  // ---------- RP EN FORMATION : infrastructure StadiumCompany ----------
+  // statut : "Réalisé", "En cours" ou "À réaliser"
   {
-    id: "stadiumcompany",
-    titre: "Infrastructure réseau sécurisée — StadiumCompany",
-    court: "StadiumCompany",
-    type: "Projet",
+    id: "sc-pfsense",
+    titre: "Pare-feu pfSense et segmentation du réseau en VLAN",
+    court: "pfSense & VLAN",
+    type: "Formation",
+    icon: "shield",
+    statut: "Réalisé",
     cadre: "Réalisation en cours de formation",
     periode: "15/09/26 — en cours",
-    resume: "Conception et déploiement complet d'une infrastructure d'entreprise virtualisée : segmentation par VLAN, pare-feu pfSense, Active Directory, GLPI / OCS Inventory, haute disponibilité et sauvegarde.",
-    contexte: "Dans le cadre de la préparation à l'épreuve pratique du BTS SIO (option SISR), conception et déploiement d'une infrastructure réseau d'entreprise virtualisée sous VMware Workstation Pro pour l'entreprise fictive StadiumCompany.",
+    resume: "Mise en place du pare-feu pfSense au centre de l'infrastructure StadiumCompany : quatre réseaux séparés (Admin, Équipes, Wi-Fi, DMZ), routage, NAT et filtrage.",
+    contexte: "L'entreprise fictive StadiumCompany a besoin de séparer les flux de ses services et de contrôler les accès entre eux et vers Internet. Toute l'infrastructure est virtualisée sous VMware Workstation Pro.",
     objectifs: [
-      "Segmenter les flux par service grâce aux VLAN",
-      "Centraliser l'administration des identités avec Active Directory",
-      "Sécuriser les accès internes et externes via un pare-feu central",
-      "Gérer le parc et les demandes des utilisateurs",
+      "Concevoir le plan d'adressage et découper le réseau en 4 VLAN",
+      "Router les VLAN entre eux et donner accès à Internet (NAT sortant)",
+      "Filtrer les flux selon le principe du blocage par défaut",
     ],
-    environnement: ["VMware Workstation Pro", "pfSense", "Windows Server", "AD DS", "DNS", "DHCP", "Debian", "Apache2", "MariaDB", "PHP", "GLPI", "OCS Inventory", "HAProxy", "Bacula", "Windows 10"],
+    environnement: ["pfSense 2.6", "VLAN", "NAT", "Règles de filtrage", "VMware Workstation Pro"],
     tableaux: [
       {
-        id: "adressage", titre: "Plan d'adressage & VLAN",
-        colonnes: ["VLAN", "Zone", "Réseau", "Passerelle (pfSense)", "Équipements & IP"],
+        id: "interfaces", titre: "Interfaces de pfSense",
+        colonnes: ["Interface", "Carte", "Réseau", "Adresse"],
         lignes: [
-          ["WAN", "Accès Internet (NAT)", "DHCP VMware", "Passerelle hôte", "Interface WAN pfSense"],
-          ["VLAN 10", "Admin / Serveurs", "172.20.1.0/24", "172.20.1.1", "Windows Server AD / DNS / DHCP : 172.20.1.2<br>Serveur GLPI / OCS Inventory : 172.20.1.15<br>PC-ADMIN : 172.20.1.80"],
-          ["VLAN 20", "Équipes / Utilisateurs", "172.20.2.0/24", "172.20.2.1", "Postes clients métiers (DHCP)"],
-          ["VLAN 30", "Wi-Fi / Invités", "172.20.3.0/24", "172.20.3.1", "Bornes et terminaux mobiles, isolés du réseau interne"],
-          ["VLAN 40", "DMZ (services exposés)", "172.20.4.0/24", "172.20.4.1", "Load balancer HAProxy<br>Serveurs web frontaux"],
+          ["WAN", "em0", "Internet (NAT VMware)", "DHCP"],
+          ["LAN", "em1", "VLAN 10 — Admin / Serveurs", "172.20.1.1/24"],
+          ["OPT1", "em2", "VLAN 20 — Équipes", "172.20.2.1/24"],
+          ["OPT2", "em3", "VLAN 30 — Wi-Fi / Invités", "172.20.3.1/24"],
+          ["OPT3", "em4", "VLAN 40 — DMZ", "172.20.4.1/24"],
         ],
       },
       {
-        id: "services", titre: "Services déployés",
-        colonnes: ["Service", "Ce qui a été fait", "Statut"],
+        id: "tests", titre: "Tests réalisés",
+        colonnes: ["Test", "Résultat attendu", "Statut"],
         lignes: [
-          ["Routage & pare-feu — pfSense", "Routage inter-VLAN et NAT sortant pour l'accès Internet des sous-réseaux autorisés. Cloisonnement des flux par règles de filtrage par interface (blocage par défaut / <em>implicit deny</em>).", "Validé"],
-          ["Annuaire — Windows Server", "Domaine Active Directory <code>stadiumcompany.com</code>, DNS interne, intégration du poste PC-ADMIN (Windows 10) avec authentification Kerberos.", "Validé"],
-          ["Parc & ticketing — GLPI / OCS", "Déploiement sur Debian (172.20.1.15) avec Apache2 / MariaDB / PHP.", "Validé"],
-          ["Répartition de charge — HAProxy", "Répartition HTTP vers les serveurs web de la DMZ.", "En cours"],
-          ["Sauvegarde — Bacula", "Sauvegarde centralisée des configurations et des bases de données.", "En cours"],
-        ],
-      },
-      {
-        id: "recette", titre: "Cahier de recette",
-        colonnes: ["Test", "Source", "Destination", "Résultat attendu", "Statut"],
-        lignes: [
-          ["Connectivité passerelle", "PC-ADMIN (172.20.1.80)", "pfSense (172.20.1.1)", "Réponse ICMP (ping OK)", "Validé"],
-          ["Accès Internet (NAT)", "PC-ADMIN (172.20.1.80)", "Externe (1.1.1.1)", "Sortie via pfSense (ping OK)", "Validé"],
-          ["Résolution DNS interne", "PC-ADMIN (172.20.1.80)", "stadiumcompany.com", "Résolution vers 172.20.1.2", "Validé"],
-          ["Authentification domaine", "PC-ADMIN (Windows 10)", "Contrôleur AD (172.20.1.2)", "Ouverture de session STADIUMCOMPANY\\Administrateur", "Validé"],
-          ["Disponibilité web GLPI", "VLAN 10", "http://172.20.1.15", "Apache : HTTP/1.1 200 OK", "Validé"],
-          ["Cloisonnement inter-VLAN", "VLAN 30 / VLAN 20", "VLAN 10 (serveurs)", "Trafic bloqué par pfSense", "À finaliser"],
+          ["Ping de la passerelle depuis le réseau Admin", "Réponse de 172.20.1.1", "Validé"],
+          ["Accès Internet (NAT)", "Ping de 1.1.1.1 via pfSense", "Validé"],
+          ["Client du VLAN 20 vers les serveurs", "Seuls les flux autorisés passent", "À finaliser"],
         ],
       },
     ],
     etapes: [
-      "Conception du plan d'adressage et de la segmentation en 4 VLAN + WAN",
-      "Installation de pfSense : interfaces, routage inter-VLAN, NAT sortant et règles de filtrage",
-      "Déploiement de Windows Server : AD DS, DNS, DHCP et domaine stadiumcompany.com",
-      "Intégration du poste PC-ADMIN au domaine",
-      "Installation de GLPI et OCS Inventory sur Debian (Apache2 / MariaDB / PHP)",
-      "Mise en place de HAProxy en DMZ et de Bacula (en cours)",
-      "Rédaction et exécution du cahier de recette",
+      "Conception du plan d'adressage : un réseau /24 par service",
+      "Installation de pfSense avec 5 cartes réseau (WAN + 4 réseaux internes)",
+      "Configuration du routage inter-VLAN et du NAT sortant",
+      "Règles de filtrage par interface, blocage par défaut",
+      "À finaliser : règles du VLAN 20 limitées aux flux nécessaires (DNS, authentification, partages, GLPI)",
     ],
-    competences: [1, 2, 4, 5],
+    competences: [1, 4, 5],
     galerie: [
-      { img: "docs/stadiumcompany/01-pfsense-console.png", titre: "pfSense — interfaces", legende: "Console pfSense 2.6 : WAN en DHCP et les 4 réseaux internes (Admin, Équipe, Wi-Fi, DMZ) sur leurs passerelles 172.20.x.1." },
-      { img: "docs/stadiumcompany/02-ad-serveur-local.png", titre: "Windows Server — contrôleur de domaine", legende: "Serveur Windows Server 2019 membre du domaine stadiumcompany.com, en adresse fixe 172.20.1.2." },
-      { img: "docs/stadiumcompany/03-client-ipconfig.png", titre: "Poste client — VLAN Équipe", legende: "Le poste Windows 10 reçoit automatiquement son adresse (172.20.2.11), sa passerelle et le suffixe DNS du domaine par DHCP." },
-      { img: "docs/stadiumcompany/04-glpi-tableau-de-bord.png", titre: "GLPI — gestion de parc", legende: "Interface web de GLPI hébergée sur le serveur Debian 172.20.1.15, accessible depuis le réseau d'administration." },
+      { img: "docs/stadiumcompany/01-pfsense-console.png", titre: "pfSense — interfaces", legende: "Console pfSense 2.6 : WAN en DHCP et les 4 réseaux internes sur leurs passerelles 172.20.x.1." },
     ],
-    documents: [
-      { nom: "Documentation technique — Infrastructure StadiumCompany", fichier: "docs/stadiumcompany/Documentation-technique-StadiumCompany.pdf" },
+    documents: [{ nom: "Documentation technique — Infrastructure StadiumCompany", fichier: "docs/stadiumcompany/Documentation-technique-StadiumCompany.pdf" }],
+  },
+  {
+    id: "sc-ad",
+    titre: "Annuaire Active Directory, DNS, DHCP et partages",
+    court: "Active Directory & partages",
+    type: "Formation",
+    icon: "server",
+    statut: "En cours",
+    cadre: "Réalisation en cours de formation",
+    periode: "15/09/26 — en cours",
+    resume: "Contrôleur de domaine Windows Server pour stadiumcompany.com : annuaire, DNS, DHCP, puis comptes du service Assistance, partages avec droits différenciés et lecteur réseau.",
+    contexte: "StadiumCompany doit centraliser les comptes et les droits de ses utilisateurs. Deux techniciens du service Assistance (IT01 et IT02) doivent accéder à des dossiers partagés, avec des droits différents.",
+    objectifs: [
+      "Mettre en place le domaine stadiumcompany.com avec DNS et DHCP",
+      "Créer les comptes IT01 et IT02",
+      "Partager « Assistance » (IT01 et IT02) et « Procedures Admin » (IT01 seulement)",
+      "Déployer automatiquement le lecteur réseau H:",
     ],
+    environnement: ["Windows Server 2019", "AD DS", "DNS", "DHCP", "Partages NTFS", "GPO"],
+    tableaux: [
+      {
+        id: "droits", titre: "Droits prévus sur les partages",
+        colonnes: ["Partage", "IT01", "IT02"],
+        lignes: [
+          ["Assistance", "Autorisé", "Autorisé"],
+          ["Procedures Admin", "Autorisé", "Refusé"],
+        ],
+      },
+    ],
+    etapes: [
+      "Installation des rôles AD DS, DNS et DHCP sur le serveur 172.20.1.2 (réalisé)",
+      "Création du domaine stadiumcompany.com (réalisé)",
+      "Étendue DHCP du VLAN 20 : passerelle 172.20.2.1, DNS 172.20.1.2 (réalisé)",
+      "Création des comptes IT01 et IT02 (à réaliser)",
+      "Création des partages et des droits NTFS (à réaliser)",
+      "Déploiement du lecteur H: par stratégie de groupe (à réaliser)",
+    ],
+    competences: [1, 5],
+    galerie: [
+      { img: "docs/stadiumcompany/02-ad-serveur-local.png", titre: "Windows Server — contrôleur de domaine", legende: "Serveur Windows Server 2019 du domaine stadiumcompany.com, en adresse fixe 172.20.1.2." },
+      { img: "docs/stadiumcompany/03-client-ipconfig.png", titre: "Poste client — adresse reçue par DHCP", legende: "Le poste du VLAN 20 reçoit son adresse (172.20.2.11), sa passerelle et le suffixe du domaine." },
+    ],
+    documents: [],
+  },
+  {
+    id: "glpi-installation",
+    titre: "GLPI (1/4) — Installation et mise en service",
+    court: "GLPI 1 — Installation",
+    type: "Formation",
+    icon: "server",
+    statut: "Réalisé",
+    cadre: "Réalisation en cours de formation",
+    periode: "15/09/26 — en cours",
+    resume: "Installation de GLPI sur un serveur Debian avec Apache2, MariaDB et PHP, pour gérer le parc et les demandes des utilisateurs de StadiumCompany.",
+    contexte: "StadiumCompany a besoin d'un outil unique pour suivre son matériel et les demandes de ses utilisateurs. GLPI est installé sur un serveur Debian du réseau Admin.",
+    objectifs: [
+      "Préparer un serveur web Debian (Apache2, MariaDB, PHP)",
+      "Installer GLPI et le rendre accessible depuis le réseau Admin",
+      "Sécuriser l'installation",
+    ],
+    environnement: ["Debian", "Apache2", "MariaDB", "PHP", "GLPI"],
+    etapes: [
+      "Installation de la pile Apache2, MariaDB et PHP sur Debian (172.20.1.15)",
+      "Création de la base de données et de l'utilisateur dédié à GLPI",
+      "Installation de GLPI et test : réponse HTTP 200 sur http://172.20.1.15/glpi",
+      "À faire : changer les mots de passe par défaut des comptes GLPI",
+    ],
+    competences: [1, 5],
+    galerie: [
+      { img: "docs/stadiumcompany/04-glpi-tableau-de-bord.png", titre: "GLPI — tableau de bord", legende: "Interface web de GLPI sur le serveur Debian 172.20.1.15, ouverte depuis le réseau Admin." },
+    ],
+    documents: [],
+  },
+  {
+    id: "glpi-ldap",
+    titre: "GLPI (2/4) — Import des comptes de l'annuaire et habilitations",
+    court: "GLPI 2 — Comptes & profils",
+    type: "Formation",
+    icon: "user",
+    statut: "À réaliser",
+    cadre: "Réalisation en cours de formation",
+    periode: "15/09/26 — en cours",
+    resume: "Liaison de GLPI avec l'Active Directory pour importer les comptes, puis attribution d'un profil Technicien limité au périmètre du service Assistance.",
+    contexte: "Les techniciens doivent se connecter à GLPI avec leur compte du domaine, et ne voir que les éléments de leur service.",
+    objectifs: [
+      "Relier GLPI à l'annuaire stadiumcompany.com (LDAP)",
+      "Importer les comptes IT01 et IT02",
+      "Créer l'entité Assistance et y limiter le profil Technicien",
+    ],
+    environnement: ["GLPI", "LDAP", "Active Directory", "Profils et entités GLPI"],
+    etapes: [
+      "Configuration de l'annuaire LDAP dans GLPI",
+      "Import des comptes IT01 et IT02",
+      "Création de l'entité Assistance",
+      "Attribution du profil Technicien sur cette entité, puis test de connexion",
+    ],
+    competences: [1, 5],
+    documents: [],
+  },
+  {
+    id: "glpi-inventaire",
+    titre: "GLPI (3/4) — Inventaire automatisé du parc avec OCS Inventory",
+    court: "GLPI 3 — Inventaire OCS",
+    type: "Formation",
+    icon: "grid",
+    statut: "À réaliser",
+    cadre: "Réalisation en cours de formation",
+    periode: "15/09/26 — en cours",
+    resume: "Remontée automatique de l'inventaire du poste IT-PC01 par OCS Inventory, puis contrôle de sa fiche et de son affectation dans GLPI.",
+    contexte: "Pour tenir le parc à jour sans saisie manuelle, chaque poste envoie son inventaire matériel et logiciel au serveur OCS, qui le transmet à GLPI.",
+    objectifs: [
+      "Installer l'agent OCS sur le poste IT-PC01",
+      "Faire remonter l'inventaire dans OCS puis dans GLPI",
+      "Vérifier l'affectation du poste dans GLPI",
+    ],
+    environnement: ["OCS Inventory", "Agent OCS", "GLPI", "Windows 10"],
+    etapes: [
+      "Installation de l'agent OCS sur IT-PC01",
+      "Vérification de la remontée dans la console OCS",
+      "Synchronisation avec GLPI",
+      "Contrôle de la fiche ordinateur et de son affectation",
+    ],
+    competences: [1],
+    documents: [],
+  },
+  {
+    id: "glpi-tickets",
+    titre: "GLPI (4/4) — Gestion des incidents et des demandes",
+    court: "GLPI 4 — Tickets",
+    type: "Formation",
+    icon: "mail",
+    statut: "À réaliser",
+    cadre: "Réalisation en cours de formation",
+    periode: "15/09/26 — en cours",
+    resume: "Utilisation du module d'assistance de GLPI : catégories, création, suivi et clôture d'un ticket, de la demande de l'utilisateur jusqu'à la résolution.",
+    contexte: "Les utilisateurs de StadiumCompany doivent pouvoir signaler un incident ou faire une demande, et les techniciens doivent pouvoir suivre chaque demande jusqu'à sa résolution.",
+    objectifs: [
+      "Créer les catégories de tickets (incident, demande)",
+      "Traiter un ticket de bout en bout",
+      "Garder une trace de la résolution",
+    ],
+    environnement: ["GLPI — module Assistance", "Tickets", "Catégories"],
+    etapes: [
+      "Création des catégories d'incidents et de demandes",
+      "Création d'un ticket au nom d'un utilisateur",
+      "Attribution au technicien, suivi et résolution",
+      "Clôture du ticket avec la solution apportée",
+    ],
+    competences: [2],
+    documents: [],
+  },
+  {
+    id: "sc-bacula",
+    titre: "Sauvegarde et restauration avec Bacula",
+    court: "Sauvegarde Bacula",
+    type: "Formation",
+    icon: "download",
+    statut: "En cours",
+    cadre: "Réalisation en cours de formation",
+    periode: "15/09/26 — en cours",
+    resume: "Sauvegarde centralisée du partage Assistance avec Bacula, puis restauration d'un fichier et vérification de son contenu.",
+    contexte: "Pour assurer la continuité de service, les données du service Assistance doivent être sauvegardées et pouvoir être restaurées rapidement.",
+    objectifs: [
+      "Configurer une tâche de sauvegarde du partage Assistance",
+      "Restaurer le fichier procedure.txt",
+      "Vérifier le contenu du fichier restauré",
+    ],
+    environnement: ["Bacula", "Debian (172.20.1.19)", "Windows Server"],
+    etapes: [
+      "Installation du serveur Bacula (en cours)",
+      "Déclaration du client et de la tâche de sauvegarde",
+      "Lancement d'une sauvegarde du partage Assistance",
+      "Restauration de procedure.txt et contrôle du contenu",
+    ],
+    competences: [1],
+    documents: [],
+  },
+  {
+    id: "sc-haproxy",
+    titre: "Répartition de charge web avec HAProxy",
+    court: "HAProxy",
+    type: "Formation",
+    icon: "network",
+    statut: "En cours",
+    cadre: "Réalisation en cours de formation",
+    periode: "15/09/26 — en cours",
+    resume: "Mise en place d'un répartiteur de charge HAProxy dans la DMZ, devant deux serveurs web, pour que le site reste disponible si un serveur tombe.",
+    contexte: "Le site web de StadiumCompany doit rester accessible même en cas de panne d'un serveur. Deux serveurs web sont placés derrière HAProxy, dans la DMZ.",
+    objectifs: [
+      "Installer HAProxy et deux serveurs web",
+      "Répartir les requêtes entre les deux serveurs",
+      "Vérifier la bascule quand un serveur est arrêté",
+    ],
+    environnement: ["HAProxy", "Apache2", "Debian", "DMZ (VLAN 40)"],
+    etapes: [
+      "Installation des serveurs web SRVWEB1 et SRVWEB2 (en cours)",
+      "Configuration de HAProxy (frontend et backend)",
+      "Test de la répartition des requêtes",
+      "Test de bascule en arrêtant un serveur",
+    ],
+    competences: [1, 5],
+    documents: [],
   },
   {
     id: "dgfip",
@@ -465,8 +670,8 @@ const REALISATIONS = [
         colonnes: ["Étape", "Détail"],
         lignes: [
           ["Signalement", "Une agente signale qu'elle n'a plus accès au réseau : pas d'Internet, ni de lecteurs partagés, ni de messagerie."],
-          ["Diagnostic", "Sur le poste, <code>ipconfig</code> affiche une adresse en 169.254.x.x (APIPA) : le poste ne reçoit pas d'adresse du serveur DHCP. Le voyant de la carte réseau est éteint, donc le problème est physique. Je teste le câble sur un autre poste : il ne fonctionne pas non plus."],
-          ["Résolution", "Remplacement du câble réseau défectueux, puis <code>ipconfig /renew</code> : le poste obtient une adresse valide. Vérification avec un <code>ping</code> vers la passerelle, puis de l'accès aux lecteurs réseau et à la messagerie."],
+          ["Diagnostic", "<code>ipconfig</code> affiche une adresse APIPA (169.254.x.x) et le voyant réseau est éteint : problème physique. Le câble, testé sur un autre poste, ne fonctionne pas non plus."],
+          ["Résolution", "Remplacement du câble, <code>ipconfig /renew</code>, puis <code>ping</code> de la passerelle et test des lecteurs réseau et de la messagerie."],
           ["Clôture", "Confirmation auprès de l'utilisatrice que tout fonctionne, et câble défectueux retiré du stock."],
         ],
       },
@@ -484,20 +689,20 @@ const REALISATIONS = [
         id: "rqth", titre: "Traitement d'une demande d'aménagement de poste (RQTH)",
         colonnes: ["Étape", "Détail"],
         lignes: [
-          ["Demande", "La demande arrive par la <strong>référente handicap</strong> de l'établissement, et non par la personne concernée. Les responsables du pôle informatique sont en copie. Exemple : un formateur doit avoir <strong>deux écrans distincts</strong> dans sa salle de cours dès le lundi suivant."],
-          ["Analyse du besoin", "Matériel demandé (un écran Acer récent), réglage attendu (affichage étendu sur deux écrans) et délai à respecter."],
-          ["Vérification du stock", "Recherche dans le fichier de suivi d'un écran adapté parmi les écrans neufs (des Acer 21,5\" sont disponibles)."],
-          ["Intervention", "Passage planifié avant le début du cours ou pendant la pause, pour ne pas perturber la formation. Installation de l'écran et réglage de l'affichage étendu."],
-          ["Évaluations", "Pour les évaluations, la référente demande 5 écrans supplémentaires. À la fin, un écran reste dans la salle de cours du stagiaire concerné."],
-          ["Suivi", "Mise à jour du fichier de suivi et de l'inventaire. Les informations sur la personne restent confidentielles : seul le besoin matériel est noté."],
+          ["Demande", "La <strong>référente handicap</strong> demande <strong>deux écrans distincts</strong> pour un formateur, dès le lundi suivant."],
+          ["Analyse du besoin", "Un écran Acer récent, en affichage étendu, avant lundi."],
+          ["Vérification du stock", "Écran Acer 21,5\" neuf trouvé dans le fichier de suivi."],
+          ["Intervention", "Installation et réglage avant le cours ou à la pause, pour ne pas perturber la formation."],
+          ["Évaluations", "5 écrans supplémentaires pour les évaluations ; un reste ensuite dans la salle."],
+          ["Suivi", "Mise à jour du suivi et de l'inventaire. Seul le besoin matériel est noté (confidentialité)."],
         ],
       },
     ],
     galerie: [
-      { img: "docs/dgfip/preuves/mail-ecran-amenagement.png", titre: "Demande d'aménagement : double écran", legende: "Mail de la référente handicap : installer un 2ᵉ écran (Acer récent) et régler l'affichage sur deux écrans distincts, en passant avant le cours ou à la pause. Noms et coordonnées floutés." },
-      { img: "docs/dgfip/preuves/mail-ecrans-evaluations.png", titre: "Écrans supplémentaires pour les évaluations", legende: "Demande de 5 écrans supplémentaires pour les évaluations ; un écran reste ensuite dans la salle de cours du stagiaire. Coordonnées floutées." },
-      { img: "docs/dgfip/preuves/mail-pc-remplacement.png", titre: "PC de remplacement pour un stagiaire", legende: "Après un dégât des eaux sur un portable, le responsable informatique me demande de fournir un Lenovo du stock d'occasion à la CID pour le soclage. Coordonnées floutées." },
-      { img: "docs/dgfip/preuves/mail-auditorium.png", titre: "Vérification de l'auditorium avant un événement", legende: "Avant l'arrivée des agents pour le FIC 2026, vérification du matériel de l'auditorium (support, vidéo et câble de diffusion du son). Coordonnées floutées." },
+      { img: "docs/dgfip/preuves/mail-ecran-amenagement.png", titre: "Demande d'aménagement : double écran", legende: "Demande d'un 2ᵉ écran en affichage étendu pour un formateur." },
+      { img: "docs/dgfip/preuves/mail-ecrans-evaluations.png", titre: "Écrans supplémentaires pour les évaluations", legende: "Demande de 5 écrans supplémentaires pour les évaluations." },
+      { img: "docs/dgfip/preuves/mail-pc-remplacement.png", titre: "PC de remplacement pour un stagiaire", legende: "Je fournis un Lenovo d'occasion du stock pour remplacer un portable endommagé." },
+      { img: "docs/dgfip/preuves/mail-auditorium.png", titre: "Vérification de l'auditorium avant un événement", legende: "Vérification du matériel audio-vidéo de l'auditorium avant le FIC 2026." },
     ],
     competences: [2, 5],
     documents: [{ nom: "Fiche technique — Support utilisateurs et préparation des postes", fichier: "docs/dgfip/Fiche-DGFiP-Support-et-postes.pdf" }],
@@ -523,7 +728,7 @@ const REALISATIONS = [
       "Préparation et soclage des mini-PC",
       "Installation, raccordement et tests dans chaque salle",
       "Enregistrement du matériel dans SIGMA",
-      "Bilan : les formateurs trouvent le dispositif beaucoup plus pratique. Ils n'ont plus à transporter leur ordinateur d'une salle à l'autre, et le poste est prêt dès leur arrivée, ce qui leur fait gagner du temps en début de cours.",
+      "Bilan : le poste est prêt dès l'arrivée du formateur, qui n'a plus à transporter son ordinateur",
     ],
     competences: [1, 5],
     documents: [{ nom: "Fiche technique — Déploiement de mini-PC dans 27 salles", fichier: "docs/dgfip/Fiche-DGFiP-Mini-PC-salles.pdf" }],
@@ -563,7 +768,7 @@ const REALISATIONS = [
     periode: "01/10/25 au 31/07/27",
     entreprise: "DGFiP — ENFiP Noisy-le-Grand",
     resume: "Suivi du parc dans l'applicatif SIGMA, commande du matériel manquant via le fournisseur de référence et gestion de la fin de vie du matériel (dons à des associations).",
-    contexte: "Le pôle Soutien informatique doit savoir à tout moment quel matériel est en service, où il se trouve et quand il faut le remplacer. Ce suivi se fait dans SIGMA, l'applicatif de gestion du parc de l'établissement. Les achats passent par Inmac, le fournisseur de référence, et le matériel trop ancien est donné à des associations.",
+    contexte: "Le pôle Soutien informatique doit savoir quel matériel est en service, où, et quand le remplacer. Le suivi se fait dans SIGMA, les achats passent par Inmac, et le matériel ancien est donné à des associations.",
     objectifs: [
       "Tenir à jour l'inventaire du parc (écrans, mini-PC, postes…)",
       "Identifier et commander le matériel manquant",
@@ -577,7 +782,7 @@ const REALISATIONS = [
         lignes: [
           ["Données synthétiques", "Tableau de bord : site, responsable du contrôle et nombre d'équipements en stock par catégorie, neufs et d'occasion."],
           ["Un onglet par catégorie", "Portables, stations d'accueil, écrans et mini-PC Tiny, chacun séparé en <strong>neuf</strong> et <strong>occasion</strong>. Pour chaque matériel : n° d'inventaire, fabricant, modèle, date de livraison, observations et statut."],
-          ["Observations", "Historique de chaque équipement : date de l'inventaire physique, envoi en SAV (caméra ou clavier HS), transfert vers un autre site, retour de matériel après un départ, matériel « à mettre à la benne informatique »…"],
+          ["Observations", "Historique de chaque équipement : inventaire physique, SAV, transfert, retour, mise au rebut."],
           ["Matériel attribué", "Liste des n° d'inventaire des PC et des stations d'accueil déjà remis aux utilisateurs, pour ne jamais compter deux fois un même équipement."],
         ],
       },
@@ -607,8 +812,8 @@ const REALISATIONS = [
         lignes: [
           ["Inventaire", "Repérage dans le fichier de suivi des mini-PC Tiny retirés des salles et qui ne sont plus utilisés."],
           ["Préparation", "Nettoyage du matériel et préparation du lot avec les équipes logistiques."],
-          ["Remise", "Le 17 novembre, remise des Tiny à l'association FETAFE (Fédération du travail africain en France et en Europe), en présence de la direction de l'établissement."],
-          ["Seconde vie", "Le matériel sera installé dans des écoles en Mauritanie et au Sénégal. L'action s'inscrit dans la démarche ÉCOFiP de l'ENFiP (économie circulaire et éco-responsabilité)."],
+          ["Remise", "Le 17 novembre, remise des Tiny à l'association FETAFE, avec la direction de l'établissement."],
+          ["Seconde vie", "Installation dans des écoles en Mauritanie et au Sénégal (démarche d'éco-responsabilité ÉCOFiP)."],
         ],
       },
     ],
@@ -622,7 +827,7 @@ const REALISATIONS = [
       "Participation au don de mini-PC Tiny à l'association FETAFE, pour des écoles en Mauritanie et au Sénégal",
     ],
     galerie: [
-      { img: "docs/dgfip/preuves/don-materiel-fetafe.jpg", titre: "Don de matériel à l'association FETAFE", legende: "Remise des mini-PC Tiny à l'association FETAFE, le 17 novembre, avec la direction de l'établissement et le responsable informatique (je suis à gauche). Photo tirée de l'article publié par l'établissement." },
+      { img: "docs/dgfip/preuves/don-materiel-fetafe.jpg", titre: "Don de matériel à l'association FETAFE", legende: "Remise des mini-PC Tiny à FETAFE le 17 novembre (je suis à gauche)." },
     ],
     competences: [1, 2],
     documents: [{ nom: "Fiche technique — Gestion du parc informatique", fichier: "docs/dgfip/Fiche-DGFiP-Gestion-du-parc.pdf" }],
@@ -632,6 +837,8 @@ const REALISATIONS = [
     titre: "Conception de mon portfolio professionnel",
     court: "Portfolio",
     type: "Projet",
+    icon: "layers",
+    statut: "Réalisé",
     cadre: "Réalisation en cours de formation",
     periode: "01/11/26 — en cours",
     resume: "Conception, rédaction et mise en ligne de ce portfolio pour présenter mes réalisations et gérer mon identité professionnelle.",
@@ -664,14 +871,71 @@ const COMPETENCES_TECH = [
   { domaine: "Services & outils", items: [["GLPI / OCS Inventory", "Pratique"], ["HAProxy (répartition de charge)", "Notions"], ["Bacula (sauvegarde)", "Notions"], ["Scripting Bash / PowerShell", "Notions"]] },
 ];
 
+// Fichier Excel officiel du tableau de synthèse (téléchargeable depuis le site)
+const TABLEAU_SYNTHESE_XLSX = "docs/E5-Tableau-de-synthese-SRINIVASSANE.xlsx";
+
+/* ---------- ÉPREUVE E6 ---------- */
+// Docs plateforme : description de l'infrastructure StadiumCompany
+const PLATEFORME = {
+  resume: "Infrastructure virtualisée sous VMware Workstation Pro pour l'entreprise fictive StadiumCompany : un pare-feu pfSense relie Internet à quatre réseaux séparés, avec un contrôleur de domaine, un serveur GLPI / OCS, un serveur de sauvegarde et une DMZ.",
+  adressage: [
+    ["WAN", "Accès Internet", "DHCP VMware (NAT)", "Passerelle de l'hôte", "Interface WAN de pfSense"],
+    ["VLAN 10", "Admin / Serveurs", "172.20.1.0/24", "172.20.1.1", "AD / DNS / DHCP : 172.20.1.2<br>GLPI / OCS Inventory : 172.20.1.15<br>Bacula : 172.20.1.19"],
+    ["VLAN 20", "Équipes / Utilisateurs", "172.20.2.0/24", "172.20.2.1", "Poste de test IT-PC01 (DHCP, ex. 172.20.2.11)"],
+    ["VLAN 30", "Wi-Fi / Invités", "172.20.3.0/24", "172.20.3.1", "Terminaux mobiles, isolés du réseau interne"],
+    ["VLAN 40", "DMZ", "172.20.4.0/24", "172.20.4.1", "HAProxy, serveurs web SRVWEB1 et SRVWEB2"],
+  ],
+  machines: [
+    ["pfSense", "pfSense 2.6 (FreeBSD)", "Pare-feu, routeur, NAT", "WAN + 4 VLAN"],
+    ["Contrôleur de domaine", "Windows Server 2019", "Active Directory, DNS, DHCP, partages", "VLAN 10"],
+    ["Serveur GLPI", "Debian (Apache2, MariaDB, PHP)", "GLPI et OCS Inventory", "VLAN 10"],
+    ["SRV-BACULA", "Debian", "Sauvegarde centralisée", "VLAN 10"],
+    ["IT-PC01", "Windows 10", "Poste de test du domaine", "VLAN 20"],
+    ["HAProxy", "Debian", "Répartiteur de charge HTTP", "VLAN 40"],
+    ["SRVWEB1 / SRVWEB2", "Debian", "Serveurs web", "VLAN 40"],
+  ],
+  comptes: [
+    ["IT01", "Technicien Assistance", "Accès aux partages « Assistance » et « Procedures Admin »", "À créer"],
+    ["IT02", "Technicien Assistance", "Accès au partage « Assistance » seulement", "À créer"],
+    ["IT-PC01", "Poste de test", "Client Windows 10 du VLAN 20, membre du domaine", "En cours"],
+  ],
+  recette: [
+    ["Connectivité passerelle", "Réseau Admin", "pfSense (172.20.1.1)", "Réponse au ping", "Validé"],
+    ["Accès Internet (NAT)", "Réseau Admin", "1.1.1.1", "Sortie via pfSense", "Validé"],
+    ["Résolution DNS interne", "Poste client", "stadiumcompany.com", "Réponse 172.20.1.2", "Validé"],
+    ["Authentification domaine", "Poste Windows 10", "Contrôleur AD", "Ouverture de session du domaine", "Validé"],
+    ["Disponibilité web GLPI", "Réseau Admin", "http://172.20.1.15", "Réponse HTTP 200", "Validé"],
+    ["Attribution DHCP VLAN 20", "Poste client", "Serveur DHCP", "Adresse en 172.20.2.x", "Validé"],
+    ["Cloisonnement inter-VLAN", "VLAN 20 / VLAN 30", "VLAN 10 (serveurs)", "Seuls les flux autorisés passent", "À finaliser"],
+  ],
+  galerie: [
+    { img: "docs/stadiumcompany/01-pfsense-console.png", titre: "pfSense — interfaces", legende: "Console pfSense 2.6 : WAN et les 4 réseaux internes." },
+    { img: "docs/stadiumcompany/02-ad-serveur-local.png", titre: "Contrôleur de domaine", legende: "Windows Server 2019, domaine stadiumcompany.com, 172.20.1.2." },
+    { img: "docs/stadiumcompany/03-client-ipconfig.png", titre: "Poste client du VLAN 20", legende: "Adresse, passerelle et suffixe DNS reçus par DHCP." },
+    { img: "docs/stadiumcompany/04-glpi-tableau-de-bord.png", titre: "GLPI", legende: "Interface web de GLPI sur 172.20.1.15." },
+  ],
+  documents: [
+    { nom: "Documentation technique — Infrastructure StadiumCompany", fichier: "docs/stadiumcompany/Documentation-technique-StadiumCompany.pdf" },
+  ],
+};
+
+// Docs RP : une ligne par tâche demandée dans le TP (rp = id de la réalisation liée)
+const DOCS_RP_E6 = [
+  { tache: "Annuaire et partages", demande: "Créer IT01 et IT02, partage « Assistance » pour les deux, « Procedures Admin » pour IT01 seulement, déployer le lecteur H:", rp: "sc-ad", statut: "À réaliser", documents: [] },
+  { tache: "GLPI — comptes et habilitations", demande: "Importer les comptes de l'annuaire (LDAP) et attribuer un profil Technicien limité à l'entité Assistance", rp: "glpi-ldap", statut: "À réaliser", documents: [] },
+  { tache: "OCS Inventory", demande: "Inventorier le poste IT-PC01 et contrôler son affectation dans GLPI", rp: "glpi-inventaire", statut: "À réaliser", documents: [] },
+  { tache: "Sauvegarde Bacula", demande: "Sauvegarder le partage Assistance et restaurer procedure.txt, puis vérifier son contenu", rp: "sc-bacula", statut: "En cours", documents: [] },
+  { tache: "Validation depuis le client", demande: "Depuis IT-PC01 (VLAN 20) : authentification, droits autorisés et refusés, lecteur H:, accès GLPI, remontée OCS, avec seulement les flux nécessaires ouverts sur pfSense", rp: "sc-pfsense", statut: "À réaliser", documents: [] },
+];
+
 const VEILLE = {
   sujet: "Après le rachat de VMware par Broadcom : la migration des entreprises vers Proxmox VE",
-  pourquoi: "La virtualisation est au cœur du métier d'administrateur systèmes et réseaux : presque tous les serveurs d'une entreprise tournent aujourd'hui dans des machines virtuelles. Depuis le rachat de VMware par Broadcom, la solution la plus utilisée du marché a vu ses prix exploser, et de nombreuses organisations cherchent une alternative. J'ai moi-même monté mon infrastructure StadiumCompany sous VMware : ce sujet me concerne directement et touche aussi bien les PME que les administrations, attentives à leurs coûts.",
+  pourquoi: "Presque tous les serveurs d'entreprise tournent dans des machines virtuelles. Depuis le rachat de VMware par Broadcom, les prix ont explosé et beaucoup d'organisations cherchent une alternative. Mon infrastructure StadiumCompany tourne sous VMware : le sujet me concerne directement.",
   synthese: [
-    "<strong>Le déclencheur.</strong> Broadcom a finalisé le rachat de VMware fin 2023. Les licences perpétuelles ont été supprimées au profit d'abonnements facturés par cœur de processeur, avec un minimum de 16 cœurs par CPU. Selon les contrats, les hausses de prix vont de +150 % à plus de +1 000 %.",
-    "<strong>La réaction du marché.</strong> Beaucoup d'entreprises évaluent des alternatives. Proxmox VE, une solution libre (licence AGPLv3) basée sur Debian, en est la principale bénéficiaire. Sa version 9.2 (mai 2026) ajoute la répartition automatique des machines virtuelles entre les serveurs, l'équivalent de la fonction DRS de VMware. Les autres alternatives citées sont XCP-ng et Nutanix AHV.",
-    "<strong>Le volet juridique.</strong> En mars 2026, le CISPE, qui regroupe des hébergeurs cloud européens, a déposé une plainte auprès de la Commission européenne contre Broadcom pour abus de position dominante, après la fin de son programme partenaires en Europe.",
-    "<strong>Ce que j'en retiens.</strong> Une migration ne se fait pas d'un coup : les équipes construisent souvent un second cluster sous Proxmox et y déplacent les machines au fil des renouvellements de licences VMware. Les principaux freins sont la formation des équipes et la reprise des outils de sauvegarde et de supervision.",
+    "<strong>Le déclencheur.</strong> Fin 2023, Broadcom rachète VMware et remplace les licences perpétuelles par des abonnements par cœur (16 minimum par CPU) : de +150 % à plus de +1 000 % selon les contrats.",
+    "<strong>La réaction du marché.</strong> Proxmox VE, libre et basé sur Debian, est la principale alternative ; sa version 9.2 (mai 2026) ajoute l'équivalent du DRS de VMware. XCP-ng et Nutanix AHV sont aussi cités.",
+    "<strong>Le volet juridique.</strong> En mars 2026, le CISPE (hébergeurs cloud européens) porte plainte contre Broadcom auprès de la Commission européenne pour abus de position dominante.",
+    "<strong>Ce que j'en retiens.</strong> La migration se fait progressivement, au fil des renouvellements de licences. Les freins : former les équipes et adapter la sauvegarde et la supervision.",
   ],
   themes: [
     ["Coûts & licences", "Évolution des offres Broadcom (abonnements, VCF, VVF, vSphere Express) et impact sur les budgets."],
@@ -728,16 +992,26 @@ const ic = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24">${ICONS[n]
 
 // Transforme "TODO(xxx)" en badge jaune visible
 const t = (s) => String(s ?? '').replace(/TODO\(([^)]*)\)/g, '<span class="todo">$1</span>');
-const typeIcon = (r) => (r.type === 'Alternance' && r.id !== 'dgfip-wifi') ? 'briefcase' :(r.id === 'stadiumcompany' || r.id === 'dgfip-wifi') ? 'network' : r.type === 'Projet' ? 'layers' : 'server';
+const typeIcon = (r) => r.icon || (r.type === 'Alternance' ? (r.id === 'dgfip-wifi' ? 'network' : 'briefcase') : 'layers');
+
+// Répartition des réalisations : vécues en entreprise (alternance) ou en formation
+const estPro = (r) => r.type === 'Alternance';
+const RP_PRO = REALISATIONS.filter(estPro);
+const RP_FORM = REALISATIONS.filter(r => !estPro(r));
+const rpParent = (r) => estPro(r) ? ['RP vécues en entreprise', '/e5/entreprise'] : ['RP en formation', '/e5/formation'];
 
 // Ordre des pages (pour la navigation précédent / suivant)
 const PAGES = [
   { path: '/', titre: 'Introduction', groupe: 'Démarrer', icon: 'book' },
   { path: '/profil', titre: 'Profil', groupe: 'Démarrer', icon: 'user' },
-  { path: '/formation', titre: 'Formation & expériences', groupe: 'Parcours', icon: 'cap' },
-  { path: '/realisations', titre: "Vue d'ensemble", groupe: 'Réalisations', icon: 'grid' },
-  ...REALISATIONS.map(r => ({ path: '/realisations/' + r.id, titre: r.court, groupe: 'Réalisations', icon: typeIcon(r), sub: true })),
-  { path: '/synthese', titre: 'Tableau de synthèse E5', groupe: 'Réalisations', icon: 'table' },
+  { path: '/formation', titre: 'Formation & expériences', groupe: 'Démarrer', icon: 'cap' },
+  { path: '/e5/synthese', titre: 'Tableau de synthèse', groupe: 'Épreuve E5', icon: 'table' },
+  { path: '/e5/entreprise', titre: 'RP vécues en entreprise', groupe: 'Épreuve E5', icon: 'briefcase' },
+  ...RP_PRO.map(r => ({ path: '/realisations/' + r.id, titre: r.court, groupe: 'Épreuve E5', icon: typeIcon(r), sub: true })),
+  { path: '/e5/formation', titre: 'RP en formation', groupe: 'Épreuve E5', icon: 'cap' },
+  ...RP_FORM.map(r => ({ path: '/realisations/' + r.id, titre: r.court, groupe: 'Épreuve E5', icon: typeIcon(r), sub: true })),
+  { path: '/e6/plateforme', titre: 'Docs plateforme', groupe: 'Épreuve E6', icon: 'network' },
+  { path: '/e6/rp', titre: 'Docs RP', groupe: 'Épreuve E6', icon: 'file' },
   { path: '/competences', titre: 'Compétences', groupe: 'Référence', icon: 'layers' },
   { path: '/veille', titre: 'Veille technologique', groupe: 'Référence', icon: 'rss' },
   { path: '/contact', titre: 'Contact', groupe: 'Référence', icon: 'mail' },
@@ -779,8 +1053,33 @@ function pager(current) {
 const toc = (items) => `<aside class="toc"><p>Sur cette page</p>${items.map(([id, l]) => `<a href="#${location.hash.split('#')[1] || '/'}" data-target="${id}">${l}</a>`).join('')}</aside>`;
 
 // Badge de couleur pour les statuts dans les tableaux
-const statut = (c) => c === 'Validé' ? '<span class="tag ok">✓ Validé</span>'
-  : (c === 'En cours' || c === 'À finaliser') ? `<span class="tag wip">${c}</span>` : t(c);
+const STATUTS = { 'Validé': 'ok', 'Réalisé': 'ok', 'Autorisé': 'ok', 'En cours': 'wip', 'À finaliser': 'wip', 'À réaliser': 'later', 'À créer': 'later', 'Refusé': 'no' };
+const statut = (c) => STATUTS[c] ? `<span class="tag ${STATUTS[c]}">${STATUTS[c] === 'ok' ? '✓ ' : ''}${c}</span>` : t(c);
+
+// Liste des documents et productions d'une réalisation (pour le tableau de synthèse)
+const docsListe = (r) => [
+  ...(r.documents || []).map(d => d.nom),
+  ...(r.galerie || []).map(g => 'Capture : ' + g.titre),
+];
+
+// Liste de cartes de réalisations (pages « RP en entreprise » et « RP en formation »)
+const rpCards = (list) => `<div class="cards two" style="margin-top:30px">${list.map(r => `
+  <a class="card" href="#/realisations/${r.id}"><span class="arrow">${ic('arrow')}</span>
+    <div class="ico">${ic(typeIcon(r))}</div>
+    <h3>${r.titre}</h3><p>${t(r.resume)}</p>
+    <div class="meta">${statut(r.statut || 'Réalisé')}${compChips(r.competences)}</div></a>`).join('')}
+</div>`;
+
+// Ligne du tableau de synthèse au format de l'annexe officielle
+const tsLigne = (r) => {
+  const docs = docsListe(r);
+  return `<tr>
+    <td class="ts-rp"><a href="#/realisations/${r.id}">${r.titre}</a>${r.statut && r.statut !== 'Réalisé' ? ' ' + statut(r.statut) : ''}
+      <ul>${docs.length ? docs.map(d => `<li>${d}</li>`).join('') : '<li class="muted">Documents ajoutés une fois la réalisation terminée</li>'}</ul></td>
+    <td class="ts-per">${t(r.periode)}</td>
+    ${COMPETENCES_E5.map((_, i) => `<td class="c">${r.competences.includes(i + 1) ? '<span class="check">X</span>' : ''}</td>`).join('')}
+  </tr>`;
+};
 
 const timeline = (list) => `<ul class="timeline">${list.map(f => `
   <li><div class="when">${t(f.quand)}</div><h3>${t(f.titre)}</h3>
@@ -800,8 +1099,8 @@ const VIEWS = {
     <p class="lead">${PROFIL.accroche}</p>
     <div class="callout">${ic('info')}<div><strong>Actuellement</strong> — ${t(PROFIL.actuellement)}</div></div>
     <div class="cards">
-      <a class="card" href="#/realisations"><span class="arrow">${ic('arrow')}</span><div class="ico">${ic('briefcase')}</div>
-        <h3>Réalisations</h3><p>Projets et missions en alternance, documentés étape par étape.</p></a>
+      <a class="card" href="#/e5/synthese"><span class="arrow">${ic('arrow')}</span><div class="ico">${ic('briefcase')}</div>
+        <h3>Épreuve E5</h3><p>Tableau de synthèse et réalisations en entreprise et en formation.</p></a>
       <a class="card" href="#/competences"><span class="arrow">${ic('arrow')}</span><div class="ico">${ic('layers')}</div>
         <h3>Compétences</h3><p>Systèmes, réseaux, sécurité et outils.</p></a>
       <a class="card" href="#/contact"><span class="arrow">${ic('arrow')}</span><div class="ico">${ic('mail')}</div>
@@ -821,8 +1120,7 @@ const VIEWS = {
     <h1 class="page">Profil</h1>
     <p class="lead">Qui je suis, ce que je fais et où je veux aller.</p>
     <h2 id="apropos">À propos</h2>
-    <p style="color:var(--text-2)">Étudiant en BTS SIO option SISR à Ensitech, je m'intéresse à tout ce qui fait tourner une infrastructure : serveurs, réseaux, pare-feu et services aux utilisateurs. J'aime comprendre comment les choses fonctionnent, monter des maquettes complètes — comme l'infrastructure StadiumCompany — et documenter chaque étape pour qu'un autre administrateur puisse reprendre le travail.</p>
-    <p style="color:var(--text-2)">En alternance, je suis technicien support informatique à la DGFiP (ENFiP de Noisy-le-Grand), où j'assure le support d'une quarantaine de salariés. Ce poste m'apprend à être à l'écoute des utilisateurs et à résoudre les incidents avec méthode. Mes expériences précédentes, dans la gestion RH à la Cour d'appel de Paris et le traitement de documents chez Iron Mountain, m'ont donné de la rigueur et le sens du travail en équipe.</p>
+    <p style="color:var(--text-2)">Étudiant en BTS SIO SISR à ENSITECH, en alternance comme technicien support informatique à la DGFiP. J'aime monter des infrastructures complètes (serveurs, réseaux, pare-feu) et documenter chaque étape.</p>
     <div class="term" aria-label="Présentation façon terminal">
       <div><span class="p">visiteur@portfolio</span><span class="c">:~$</span> whoami</div>
       <div>selvame — étudiant BTS SIO SISR</div>
@@ -830,7 +1128,7 @@ const VIEWS = {
       <div>Devenir administrateur systèmes &amp; réseaux, puis évoluer vers la cybersécurité.</div>
     </div>
     <h2 id="projet">Projet professionnel</h2>
-    <p style="color:var(--text-2)">Mon objectif est de devenir administrateur systèmes &amp; réseaux, puis d'évoluer vers la cybersécurité. Après le BTS, je souhaite poursuivre en <strong>Bachelor Cybersécurité, systèmes et réseaux</strong> à ENSITECH (2027–2028), pour me spécialiser dans l'administration des infrastructures, la supervision réseau et la sécurité des systèmes.</p>
+    <p style="color:var(--text-2)">Après le BTS : <strong>Bachelor Cybersécurité, systèmes et réseaux</strong> à ENSITECH (2027–2028), en alternance.</p>
     <h2 id="qualites">Savoir-être</h2>
     <div class="meta-row">${['Rigueur', 'Curiosité', 'Autonomie', "Esprit d'équipe", "Sens du service"].map(q => `<span class="tag">${t(q)}</span>`).join('')}</div>
     ${pager('/profil')}`,
@@ -849,35 +1147,98 @@ const VIEWS = {
     <div class="meta-row">${CERTIFS.map(c => `<span class="tag">${t(c)}</span>`).join('')}</div>
     ${pager('/formation')}`,
 
-  '/realisations': () => `
-    ${breadcrumb('Réalisations', "Vue d'ensemble")}
-    <h1 class="page">Réalisations professionnelles</h1>
-    <p class="lead">Travaux réalisés en formation et en entreprise. Chaque fiche détaille le contexte, les étapes et les compétences E5 mobilisées.</p>
-    <div class="cards two" style="margin-top:30px">${REALISATIONS.map(r => `
-      <a class="card" href="#/realisations/${r.id}"><span class="arrow">${ic('arrow')}</span>
-        <div class="ico">${ic(typeIcon(r))}</div>
-        <h3>${r.titre}</h3><p>${t(r.resume)}</p>
-        <div class="meta"><span class="tag">${r.type}</span>${compChips(r.competences)}</div></a>`).join('')}
-    </div>
-    ${pager('/realisations')}`,
+  '/e5/entreprise': () => `
+    ${breadcrumb('Épreuve E5', 'RP vécues en entreprise')}
+    <h1 class="page">Réalisations vécues en entreprise</h1>
+    <p class="lead">Missions menées pendant mon alternance au pôle Soutien informatique de l'ENFiP (DGFiP, Noisy-le-Grand), du 01/10/25 au 31/07/27.</p>
+    ${rpCards(RP_PRO)}
+    ${pager('/e5/entreprise')}`,
 
-  '/synthese': () => `
-    ${breadcrumb('Réalisations', 'Tableau de synthèse E5')}
-    <h1 class="page">Tableau de synthèse E5</h1>
-    <p class="lead">Correspondance entre mes réalisations et les six blocs de compétences de l'épreuve E5.</p>
-    <h2 id="legende">Légende</h2>
-    <div class="table-wrap"><table><tbody>${COMPETENCES_E5.map((c, i) => `<tr><td style="width:60px"><span class="tag blue">C${i + 1}</span></td><td>${c}</td></tr>`).join('')}</tbody></table></div>
-    <h2 id="tableau">Tableau</h2>
-    <div class="table-wrap"><table>
-      <thead><tr><th>Réalisation</th><th>Cadre</th><th>Période</th>${COMPETENCES_E5.map((_, i) => `<th class="c">C${i + 1}</th>`).join('')}</tr></thead>
-      <tbody>${REALISATIONS.map(r => `<tr>
-        <td><a href="#/realisations/${r.id}" style="font-weight:600">${r.court}</a></td>
-        <td class="muted" style="font-size:13px">${r.cadre}</td>
-        <td style="font-size:13px">${t(r.periode)}</td>
-        ${COMPETENCES_E5.map((_, i) => `<td class="c">${r.competences.includes(i + 1) ? '<span class="check">✓</span>' : ''}</td>`).join('')}
-      </tr>`).join('')}</tbody>
+  '/e5/formation': () => `
+    ${breadcrumb('Épreuve E5', 'RP en formation')}
+    <h1 class="page">Réalisations en formation</h1>
+    <p class="lead">Réalisations menées à ENSITECH. L'infrastructure StadiumCompany est découpée en une réalisation par service, dont quatre autour de GLPI.</p>
+    <div class="callout">${ic('info')}<div>Les réalisations marquées <span class="tag wip">En cours</span> ou <span class="tag later">À réaliser</span> sont complétées au fur et à mesure du projet, avec leurs captures et procédures.</div></div>
+    ${rpCards(RP_FORM)}
+    ${pager('/e5/formation')}`,
+
+  '/e5/synthese': () => {
+    const pro1 = RP_PRO.filter(r => r.annee !== 2), pro2 = RP_PRO.filter(r => r.annee === 2);
+    const sec = (titre) => `<tr class="ts-sec"><td colspan="${COMPETENCES_E5.length + 2}">${titre}</td></tr>`;
+    const vide = `<tr><td class="ts-rp muted" colspan="${COMPETENCES_E5.length + 2}">Réalisations de la 2ᵉ année ajoutées au fil de l'alternance</td></tr>`;
+    return `
+    ${breadcrumb('Épreuve E5', 'Tableau de synthèse')}
+    <h1 class="page">Tableau de synthèse — Épreuve E5</h1>
+    <p class="lead">Tableau de synthèse des réalisations professionnelles, au format de l'annexe officielle du BTS SIO.</p>
+    <div class="callout">${ic('download')}<div>Version Excel officielle remplie : <a href="${TABLEAU_SYNTHESE_XLSX}" download style="color:var(--accent);font-weight:600">télécharger le tableau de synthèse (.xlsx)</a></div></div>
+    <div class="table-wrap ts-id"><table><tbody>
+      <tr><td>NOM et prénom</td><td>SRINIVASSANE Selvame</td><td>Session</td><td>2027</td></tr>
+      <tr><td>Centre de formation</td><td>ENSITECH — Montigny-le-Bretonneux</td><td>Option</td><td>☒ SISR &nbsp; ☐ SLAM</td></tr>
+      <tr><td>Adresse URL du portfolio</td><td colspan="3"><a href="https://selvame-17.github.io" style="color:var(--accent)">https://selvame-17.github.io</a></td></tr>
+    </tbody></table></div>
+    <h2 id="tableau">Réalisations professionnelles</h2>
+    <div class="table-wrap"><table class="ts">
+      <thead>
+        <tr><th rowspan="2" class="ts-rp">Réalisations professionnelles<br><small>intitulé et liste des documents et productions associés</small></th><th rowspan="2" class="ts-per">Période</th><th colspan="${COMPETENCES_E5.length}" class="c">Compétences mises en œuvre</th></tr>
+        <tr>${COMPETENCES_E5.map((c, i) => `<th class="ts-comp" title="${c}"><span>C${i + 1} — ${c}</span></th>`).join('')}</tr>
+      </thead>
+      <tbody>
+        ${sec('Réalisations en cours de formation')}
+        ${RP_FORM.map(tsLigne).join('')}
+        ${sec('Réalisations en milieu professionnel en cours de première année')}
+        ${pro1.map(tsLigne).join('')}
+        ${sec('Réalisations en milieu professionnel en cours de seconde année')}
+        ${pro2.length ? pro2.map(tsLigne).join('') : vide}
+      </tbody>
     </table></div>
-    ${pager('/synthese')}`,
+    <h2 id="legende">Compétences</h2>
+    <div class="table-wrap"><table><tbody>${COMPETENCES_E5.map((c, i) => `<tr><td style="width:60px"><span class="tag blue">C${i + 1}</span></td><td>${c}</td><td class="muted" style="width:120px">${REALISATIONS.filter(r => r.competences.includes(i + 1)).length} réalisation(s)</td></tr>`).join('')}</tbody></table></div>
+    ${pager('/e5/synthese')}`;
+  },
+
+  '/e6/plateforme': () => `
+    ${breadcrumb('Épreuve E6', 'Docs plateforme')}
+    <h1 class="page">Documentation de la plateforme</h1>
+    <p class="lead">${PLATEFORME.resume}</p>
+    <h2 id="schema">Schéma de l'infrastructure</h2>
+    <figure class="schema"><img src="docs/stadiumcompany/schema-infrastructure.svg" alt="Schéma logique de l'infrastructure StadiumCompany"></figure>
+    <h2 id="adressage">Plan d'adressage</h2>
+    <div class="table-wrap"><table><thead><tr><th>Réseau</th><th>Zone</th><th>Adresse</th><th>Passerelle</th><th>Équipements</th></tr></thead>
+      <tbody>${PLATEFORME.adressage.map(l => `<tr>${l.map((c, i) => `<td${i === 0 ? ' style="font-weight:600;white-space:nowrap"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <h2 id="machines">Machines virtuelles</h2>
+    <div class="table-wrap"><table><thead><tr><th>Machine</th><th>Système</th><th>Rôle</th><th>Réseau</th></tr></thead>
+      <tbody>${PLATEFORME.machines.map(l => `<tr>${l.map((c, i) => `<td${i === 0 ? ' style="font-weight:600;white-space:nowrap"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <h2 id="comptes">Comptes et poste de test</h2>
+    <div class="table-wrap"><table><thead><tr><th>Compte / poste</th><th>Rôle</th><th>Droits</th><th>Statut</th></tr></thead>
+      <tbody>${PLATEFORME.comptes.map(l => `<tr>${l.map((c, i) => `<td${i === 0 ? ' style="font-weight:600;white-space:nowrap"' : ''}>${statut(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <h2 id="recette">Cahier de recette</h2>
+    <div class="table-wrap"><table><thead><tr><th>Test</th><th>Source</th><th>Destination</th><th>Résultat attendu</th><th>Statut</th></tr></thead>
+      <tbody>${PLATEFORME.recette.map(l => `<tr>${l.map((c, i) => `<td${i === 0 ? ' style="font-weight:600"' : ''}>${statut(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <h2 id="captures">Captures d'écran</h2>
+    ${galerieHTML(PLATEFORME.galerie)}
+    <h2 id="documents">Documents</h2>
+    ${PLATEFORME.documents.map(docLink).join('')}
+    ${pager('/e6/plateforme')}`,
+
+  '/e6/rp': () => `
+    ${breadcrumb('Épreuve E6', 'Docs RP')}
+    <h1 class="page">Documentation des réalisations</h1>
+    <p class="lead">Les tâches demandées sur la plateforme StadiumCompany, avec pour chacune la réalisation liée et sa documentation (procédure et captures).</p>
+    <div class="table-wrap"><table><thead><tr><th>Tâche</th><th>Ce qui est demandé</th><th>Réalisation liée</th><th>Statut</th><th>Documents</th></tr></thead>
+      <tbody>${DOCS_RP_E6.map(d => {
+        const r = REALISATIONS.find(x => x.id === d.rp);
+        return `<tr>
+          <td style="font-weight:600">${d.tache}</td>
+          <td style="color:var(--text-2)">${d.demande}</td>
+          <td>${r ? `<a href="#/realisations/${r.id}" style="color:var(--accent)">${r.court}</a>` : ''}</td>
+          <td>${statut(d.statut)}</td>
+          <td>${d.documents.length ? d.documents.map(x => `<a href="${x.fichier}" target="_blank" style="color:var(--accent)">${x.nom}</a>`).join('<br>') : '<span class="muted">Procédure à venir</span>'}</td>
+        </tr>`;
+      }).join('')}</tbody></table></div>
+    <h2 id="plateforme">Documentation de la plateforme</h2>
+    <p style="color:var(--text-2)">Le schéma, le plan d'adressage, les machines, les comptes de test et le cahier de recette sont regroupés dans <a href="#/e6/plateforme" style="color:var(--accent)">Docs plateforme</a>.</p>
+    ${PLATEFORME.documents.map(docLink).join('')}
+    ${pager('/e6/rp')}`,
 
   '/competences': () => `
     ${breadcrumb('Référence', 'Compétences')}
@@ -937,18 +1298,33 @@ const VIEWS = {
     ${pager('/contact')}`,
 };
 
+// Galerie de captures (agrandissables au clic)
+const galerieHTML = (list) => `<div class="gallery">${list.map((g, i) => `
+  <figure class="shot">
+    <button class="shot-img" type="button" data-full="${g.img}" data-cap="${g.titre}" aria-label="Agrandir : ${g.titre}">
+      <img src="${g.img}" alt="${g.titre}" loading="lazy">
+      <span class="zoom">${ic('zoom')}</span>
+    </button>
+    <figcaption><span class="tag blue">${String(i + 1).padStart(2, '0')}</span><div><strong>${g.titre}</strong><p>${g.legende}</p></div></figcaption>
+  </figure>`).join('')}
+</div>`;
+const docLink = (d) => `<a class="doc-link" href="${d.fichier}" target="_blank">${ic('file')}<span>${d.nom}</span><span class="muted">${d.fichier.split('.').pop().toUpperCase()}</span></a>`;
+
 function realisationView(r) {
   const path = '/realisations/' + r.id;
+  const st = r.statut || 'Réalisé';
   return `
-    ${breadcrumb('Réalisations', r.court, ["Vue d'ensemble", '/realisations'])}
+    ${breadcrumb('Épreuve E5', r.court, rpParent(r))}
     <h1 class="page">${r.titre}</h1>
     <div class="meta-row">
+      ${statut(st)}
       <span class="tag">${r.type}</span>
       <span class="tag">${r.cadre}</span>
       ${r.entreprise ? `<span class="tag">${t(r.entreprise)}</span>` : ''}
       <span class="muted mono" style="font-size:12.5px">${t(r.periode)}</span>
     </div>
     <p class="lead">${t(r.resume)}</p>
+    ${st !== 'Réalisé' ? `<div class="callout">${ic('info')}<div><strong>Réalisation ${st === 'En cours' ? 'en cours' : 'à réaliser'}</strong> — les étapes, captures et procédures sont complétées au fur et à mesure.</div></div>` : ''}
     <h2 id="contexte">Contexte</h2>
     <p style="color:var(--text-2)">${t(r.contexte)}</p>
     <h2 id="objectifs">Objectifs</h2>
@@ -961,25 +1337,17 @@ function realisationView(r) {
         <thead><tr>${tb.colonnes.map(c => `<th>${c}</th>`).join('')}</tr></thead>
         <tbody>${tb.lignes.map(l => `<tr>${l.map((c, i) => `<td${i === 0 ? ' style="font-weight:600;white-space:nowrap"' : ''}>${statut(c)}</td>`).join('')}</tr>`).join('')}</tbody>
       </table></div>`).join('')}
-    <h2 id="etapes">Étapes réalisées</h2>
+    <h2 id="etapes">${st === 'À réaliser' ? 'Étapes prévues' : 'Étapes'}</h2>
     <ol class="steps">${r.etapes.map(e => `<li>${t(e)}</li>`).join('')}</ol>
     <h2 id="competences">Compétences E5 mobilisées</h2>
     <div class="table-wrap"><table><tbody>${r.competences.map(n => `<tr><td style="width:60px"><span class="tag blue">C${n}</span></td><td>${COMPETENCES_E5[n - 1]}</td></tr>`).join('')}</tbody></table></div>
     ${r.galerie && r.galerie.length ? `
       <h2 id="captures">Captures d'écran</h2>
-      <div class="gallery">${r.galerie.map((g, i) => `
-        <figure class="shot">
-          <button class="shot-img" type="button" data-full="${g.img}" data-cap="${g.titre}" aria-label="Agrandir : ${g.titre}">
-            <img src="${g.img}" alt="${g.titre}" loading="lazy">
-            <span class="zoom">${ic('zoom')}</span>
-          </button>
-          <figcaption><span class="tag blue">${String(i + 1).padStart(2, '0')}</span><div><strong>${g.titre}</strong><p>${g.legende}</p></div></figcaption>
-        </figure>`).join('')}
-      </div>` : ''}
+      ${galerieHTML(r.galerie)}` : ''}
     <h2 id="documents">Documents &amp; preuves</h2>
     ${r.documents.length
-      ? r.documents.map(d => `<a class="doc-link" href="${d.fichier}" target="_blank">${ic('file')}<span>${d.nom}</span><span class="muted">${d.fichier.split('.').pop().toUpperCase()}</span></a>`).join('')
-      : `<p>${t('TODO(ajoute ta doc technique, captures, procédures — en PDF)')}</p>`}
+      ? r.documents.map(docLink).join('')
+      : `<p class="muted">Procédure et captures ajoutées une fois la réalisation terminée.</p>`}
     ${pager(path)}`;
 }
 
@@ -988,6 +1356,10 @@ function route() {
   const path = (location.hash.replace(/^#/, '') || '/').split('?')[0];
   const main = document.getElementById('main');
   let html, tocItems = null;
+
+  // Anciennes adresses → nouvelles pages E5
+  const ALIASES = { '/realisations': '/e5/formation', '/synthese': '/e5/synthese', '/realisations/stadiumcompany': '/e6/plateforme' };
+  if (ALIASES[path]) { location.replace('#' + ALIASES[path]); return; }
 
   const r = path.startsWith('/realisations/') && REALISATIONS.find(x => '/realisations/' + x.id === path);
   if (r) {
